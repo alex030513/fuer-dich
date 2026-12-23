@@ -19,7 +19,7 @@
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html{background:var(--nacht);color:var(--schnee);-webkit-text-size-adjust:100%}
-body{min-height:100svh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+body{min-height:100svh;overflow-x:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 ::selection{background:var(--gold);color:var(--nacht)}
 #himmel{position:fixed;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;transition:opacity 1.5s 1s}
 #himmel{transition:none}
@@ -76,7 +76,7 @@ main>*{grid-area:1/1}
   transform:translateY(26px);filter:blur(10px);
   transition:opacity 1.1s 1.35s,transform 1.4s 1.35s var(--aus),filter 1.1s 1.35s,visibility 0s 1.35s;
 }
-.offen #brief{visibility:visible;opacity:1;transform:none;filter:none}
+.fertig #brief{visibility:visible;opacity:1;transform:none;filter:none}
 #brief h1{font:italic 500 clamp(2.9rem,14vw,4rem)/1.05 var(--serif);color:var(--gold);letter-spacing:-.015em;text-wrap:balance;outline:none}
 #brief p{font:400 1.25rem/1.55 var(--serif);margin-top:18px;text-wrap:pretty}
 #brief p.gruss{font-style:italic;font-size:1.5rem;color:var(--gold);margin-top:10px}
@@ -111,7 +111,58 @@ main>*{grid-area:1/1}
 }
 #zu svg{width:20px;height:20px}
 
+/* Spiele und Quiz */
+.er,.sie,.liebe{opacity:1}
+.szene{transition:translate .9s var(--aus)}
+.spielt .er,.spielt .sie,.spielt .liebe{opacity:0;transition:opacity .4s}
+.spielt .szene{translate:0 10%}
+main.fragt .szene{translate:0 64%}
+main.spielt{padding:92px 24px max(36px,env(safe-area-inset-bottom))}
+main.fragt{padding:76px 24px 16px}
+.spielt #brief{display:none}
+#spiel{position:relative;z-index:4;width:100%;max-width:24rem;text-align:center;-webkit-user-select:none;user-select:none}
+#spiel.oben{align-self:start;pointer-events:none}
+#spiel>*{animation:rein .6s var(--aus) both}
+@keyframes rein{from{opacity:0;transform:translateY(16px)}}
+#spiel h2{font:italic 500 2.1rem/1.15 var(--serif);color:var(--gold);letter-spacing:-.01em;text-wrap:balance;outline:none}
+#spiel p{font:400 1.2rem/1.45 var(--serif);margin-top:10px;text-wrap:balance}
+#spiel .zahl{font:700 1.5rem/1 var(--titel);color:var(--schnee);margin-top:12px;font-variant-numeric:tabular-nums}
+#feld{position:fixed;inset:0;width:100%;height:100%;z-index:3;touch-action:none;cursor:pointer}
+#held{position:fixed;left:-60px;bottom:max(18px,env(safe-area-inset-bottom));width:120px;height:131px;z-index:3;pointer-events:none;overflow:visible}
+.knopf{appearance:none;border:0;cursor:pointer;margin-top:24px;min-height:56px;padding:12px 34px;border-radius:28px;background:var(--gold);color:#1a1207;font:700 1.35rem/1 var(--titel);letter-spacing:.02em;transition:transform .25s var(--aus)}
+.knopf:active{transform:scale(.97)}
+#weiter{position:fixed;z-index:6;left:50%;bottom:max(20px,env(safe-area-inset-bottom));translate:-50% 0;margin:0;min-height:46px;padding:8px 22px;font-size:1.1rem;background:#2b2418;color:var(--gold)}
+#spiel .bild{display:block;width:100%;height:min(170px,20.5svh);object-fit:cover;object-position:50% 55%;border-radius:12px;margin-top:16px}
+#spiel .bild+.wahl{margin-top:14px;gap:8px}
+.wahl{display:grid;gap:10px;margin-top:20px}
+.wahl button{appearance:none;cursor:pointer;min-height:54px;padding:10px 18px;border-radius:14px;border:1.5px solid #6b5a3c;background:#1b1922;color:var(--schnee);font:400 1.15rem/1.25 var(--serif);transition:background-color .3s,border-color .3s,color .3s}
+.wahl button:active{background:#2b2418}
+.wahl .richtig{background:var(--gold);border-color:var(--gold);color:#1a1207;font-weight:600}
+.wahl .falsch{border-color:#3a3640;color:#9a9087;text-decoration:line-through}
+#spiel .echo{min-height:2.4em;margin-top:12px;font-style:italic;color:var(--gold)}
+#spiel .echo+.knopf{margin-top:0}
+.karten{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px auto 0;width:min(100%,calc((100svh - 270px)*.75))}
+.karten button{appearance:none;border:0;padding:0;background:none;aspect-ratio:1;cursor:pointer;perspective:600px}
+.karten span{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s var(--aus)}
+.karten .um span{transform:rotateY(180deg)}
+.karten span>*{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.karten svg{background:#8f2926}
+.karten img{transform:rotateY(180deg);object-fit:cover;pointer-events:none}
+.karten .paar img{outline:3px solid var(--gold);outline-offset:-3px}
+.schluessel{width:min(100%,17rem);overflow:visible;margin-top:22px}
+.schluessel path{fill:#1b1922;stroke:#8a7650;stroke-width:1.6;stroke-dasharray:5 4;transform-box:fill-box;transform-origin:center}
+.schluessel .da{fill:url(#goldf);stroke:none}
+.schluessel .neu{animation:einsetzen 1s .35s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes einsetzen{from{opacity:0;transform:translateY(-46px) rotate(-30deg) scale(1.5)}}
+.schloss{width:9.5rem;overflow:visible;display:block;margin:0 auto 14px}
+.schloss .buegel{transition:transform .7s .55s var(--aus);transform-origin:88px 66px}
+.schloss.auf .buegel{transform:translateY(-14px) rotate(24deg)}
+.schloss .loch{transform-origin:60px 100px;transition:transform .5s var(--aus)}
+.schloss.auf .loch{transform:rotate(90deg)}
+#hoch{display:none}
+
 @media (orientation:landscape) and (max-height:500px){
+  .spielt~#hoch{display:grid;position:fixed;inset:0;z-index:7;place-items:center;background:var(--nacht);color:var(--gold);font:italic 400 1.5rem/1.4 var(--serif);text-align:center;padding:24px}
   main{--sb:min(42vw,112svh);padding:20px max(24px,env(safe-area-inset-right)) 20px calc(var(--sb) + max(12px,env(safe-area-inset-left)))}
   .szene{left:max(0px,env(safe-area-inset-left));transform:none}
   #kette,.weit,#brief p.dreh{display:none}
@@ -121,7 +172,7 @@ main>*{grid-area:1/1}
   #start{margin-top:12px;min-height:50px}
 }
 @media (prefers-reduced-motion:reduce){
-  .paket,.kerzen circle,#kette .an,#brief .bussi svg{animation:none}
+  .paket,.kerzen circle,#kette .an,#brief .bussi svg,#spiel>*,.schluessel .neu{animation:none}
   *,*::before{transition-duration:.01s!important;transition-delay:0s!important}
 }
 </style>
@@ -240,7 +291,9 @@ main>*{grid-area:1/1}
       <b id="knopf">Film wird geladen</b></button>
     <p class="dreh"><svg viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="10" height="18" rx="2.2"/><path d="M17 5c4 .5 7 3.5 7 8M27 10.5l-3 3-3-3"/></svg>Ton an und Handy quer drehen</p>
   </section>
+  <section id="spiel" hidden></section>
 </main>
+<div id="hoch">Dreh dein Handy wieder hoch,<br>dann geht's weiter.</div>
 
 <div id="kino" hidden>
   <video id="film" controls preload="auto"></video>
@@ -356,17 +409,136 @@ main>*{grid-area:1/1}
       $('titel').textContent = d.titel;
       d.absaetze.forEach(t => { const p = document.createElement('p'), mitHerz = t.endsWith('<3'); p.textContent = t.replace(/\s*<3$/, '');
         if (mitHerz){ p.className = 'bussi'; p.insertAdjacentHTML('beforeend','<svg viewBox="-13 -11 26 21" role="img" aria-label="Herz"><use href="#herz" fill="#e8574a"/></svg>'); } $('text').append(p); });
+      quiz = d.quiz; fotos = d.fotos;
       const g = document.createElement('p'); g.className = 'gruss'; g.textContent = d.gruss; $('text').append(g);
     } catch (e) { return melde('Dieses Geschenk öffnet sich nur mit dem Code auf der Karte.'); }
     $('geschenk').hidden = false; $('ruf').hidden = false;
     filmLaden();
   }
 
+  /* Drei Spiele, dazwischen Fragen, am Ende das Schloss */
+  let quiz, fotos; const sp = $('spiel'), NS = 'http://www.w3.org/2000/svg';
+  const stand = () => { if (!quiz) return 3; try { return +localStorage.getItem('teile') || 0; } catch (e) { return 0; } };
+  const merke = n => { try { localStorage.setItem('teile', n); } catch (e) {} };
+  const warte = ms => new Promise(r => setTimeout(r, ms));
+  const klick = el => new Promise(r => el.addEventListener('click', r, {once:true}));
+  const neu = (tag, text, klasse) => { const e = document.createElement(tag); if (text) e.textContent = text; if (klasse) e.className = klasse; return e; };
+  const mitte = (el, n) => { if (!el || !el.isConnected) return; const q = el.getBoundingClientRect(); herzen(q.left+q.width/2, q.top+q.height/2, n); };
+  function seite(titel, text, oben){
+    sp.className = oben ? 'oben' : ''; const h2 = neu('h2', titel); h2.tabIndex = -1; sp.replaceChildren(h2); if (text) sp.append(neu('p', text));
+    scrollTo(0, 0); h2.focus({preventScroll:true});
+  }
+  const schluessel = (n, frisch) => { const k = i => i === frisch ? 'da neu' : i < n ? 'da' : '';
+    return `<svg class="schluessel" viewBox="0 0 240 92" role="img" aria-label="${n} von 3 Schlüsselteilen"><path class="${k(1)}" d="M88 38H146V52H88Z"/><path class="${k(2)}" d="M150 38H224Q231 38 231 45T224 52H217V72H204V52H196V66H183V52H150Z"/><path class="${k(0)}" fill-rule="evenodd" d="M48 84C-2 48 2 10 27 10 38 10 45 18 48 26 51 18 58 10 69 10 94 10 98 48 48 84ZM48 34A10 10 0 1 0 48 54 10 10 0 1 0 48 34Z"/></svg>`; };
+  const schlossBild = '<svg class="schloss" viewBox="0 0 120 150" aria-hidden="true"><path class="buegel" d="M32 70V44a28 28 0 0 1 56 0V70" fill="none" stroke="#d8cfc3" stroke-width="10" stroke-linecap="round"/><rect x="12" y="62" width="96" height="80" rx="16" fill="url(#rot)"/><g class="loch"><circle cx="60" cy="96" r="10" fill="#2a1210"/><path d="M56 98H64L67 120H53Z" fill="#2a1210"/></g></svg>';
+
+  /* Spielfläche mit eigenem Takt */
+  function flaeche(takt){
+    const f = neu('canvas'); f.id = 'feld'; document.body.append(f); f.addEventListener('touchstart', e => e.preventDefault(), {passive:false}); const g = f.getContext('2d'); let w, ho, an = true, l = 0;
+    const m = () => { const d = Math.min(devicePixelRatio || 1, 2); w = innerWidth; ho = innerHeight; f.width = w*d; f.height = ho*d; g.setTransform(d,0,0,d,0,0); };
+    m(); addEventListener('resize', m);
+    const tick = ms => { if (!an) return; const dt = l ? Math.min(.05, (ms-l)/1000) : 0; l = ms; g.clearRect(0,0,w,ho); takt(g, w, ho, dt, ms/1000); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    return {f, weg(){ an = false; removeEventListener('resize', m); f.remove(); }};
+  }
+  function figur(wer){ const s = document.createElementNS(NS,'svg'); s.id = 'held'; s.setAttribute('viewBox','-55 -112 110 120'); s.innerHTML = `<use href="#${wer}"/>`; document.body.append(s); return s; }
+  /* Falls ein Spiel hängt oder nicht mag: nach 40 Sekunden darf man weiter. */
+  function notausgang(fertig){ let k; const t = setTimeout(() => { k = neu('button','Weiter','knopf'); k.id = 'weiter'; k.onclick = fertig; document.body.append(k); }, 40000);
+    return () => { clearTimeout(t); k && k.remove(); }; }
+
+  const fangen = () => new Promise(ok => {
+    const ZIEL = 12; let n = 0, naechst = .9, hx = innerWidth/2, zx = hx, aus = false; const herz = [];
+    seite('Fang die Herzen', 'Zieh die Schneefrau mit dem Finger.', true); const zahl = neu('p', `0 von ${ZIEL}`, 'zahl'); sp.append(zahl);
+    const held = figur('sie');
+    const fl = flaeche((g, w, ho, dt, t) => {
+      hx += (zx-hx)*Math.min(1, dt*16); held.style.transform = `translateX(${hx}px) rotate(${Math.max(-9, Math.min(9, (zx-hx)*.12))}deg)`;
+      const kopf = held.getBoundingClientRect().top;
+      if (!aus && (naechst -= dt) < 0){ naechst = .62+Math.random()*.4; herz.push({x:40+Math.random()*(w-80), y:-20, v:ho*(.27+Math.random()*.1), d:Math.random()*6, r:1.6+Math.random()*.5}); }
+      for (let i = herz.length; i--;){ const z = herz[i]; z.y += z.v*dt;
+        if (!aus && z.y > kopf-6 && z.y < kopf+80 && Math.abs(z.x-hx) < 60){ herz.splice(i,1); zahl.textContent = `${++n} von ${ZIEL}`; herzen(z.x, z.y, 5); if (n >= ZIEL) schluss(); continue; }
+        if (z.y > ho+30){ herz.splice(i,1); continue; }
+        g.save(); g.translate(z.x+Math.sin(t*2+z.d)*6, z.y); g.rotate(Math.sin(t*2.4+z.d)*.25); g.scale(z.r, z.r); g.fillStyle = '#e8574a'; g.fill(herzform);
+        g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.ellipse(-5.5,-5,2.6,1.6,-.6,0,6.3); g.fill(); g.restore(); }
+    });
+    const zieh = e => { zx = Math.max(40, Math.min(innerWidth-40, e.clientX)); };
+    fl.f.addEventListener('pointerdown', zieh); fl.f.addEventListener('pointermove', zieh);
+    const taste = e => { if (e.key === 'ArrowLeft') zieh({clientX:zx-60}); if (e.key === 'ArrowRight') zieh({clientX:zx+60}); }; addEventListener('keydown', taste);
+    const raeum = notausgang(() => schluss());
+    async function schluss(){ if (aus) return; aus = true; raeum(); mitte(held, 40); await warte(1300); removeEventListener('keydown', taste); fl.weg(); held.remove(); ok(); }
+  });
+
+  const werfen = () => new Promise(ok => {
+    const ZIEL = 8, FARBE = [['#f7857b','#c23a33','#7d1c1a'],['#fff0cd','#efb95f','#9a6a2a'],['#fffdf8','#d9cfc6','#8f857d']]; let n = 0, aus = false; const baelle = [], splitter = [];
+    const kugel = i => ({p:(i%3+.5)/3, y:[.36,.52,.43][i%3]+Math.random()*.05, s:Math.random()*6, f:Math.floor(Math.random()*3), da:0, x:0, py:0});
+    const kugeln = [0,1,2].map(kugel);
+    seite('Schneeballschlacht', 'Tipp auf die Kugeln, der Schneemann wirft.', true); const zahl = neu('p', `0 von ${ZIEL}`, 'zahl'); sp.append(zahl);
+    const held = figur('er'); held.style.transform = `translateX(${innerWidth/2}px)`; const R = 27;
+    const fl = flaeche((g, w, ho, dt, t) => {
+      kugeln.forEach(k => { k.da += dt; const e = Math.min(1, Math.max(0, k.da)/.6), z = 1-Math.pow(1-e, 3); k.x = w*k.p+Math.sin(t*1.1+k.s)*w*.1; k.py = -60+(ho*k.y+60)*z; if (k.da < 0) return;
+        g.strokeStyle = '#8a7650'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(w*k.p, 0); g.lineTo(k.x, k.py-R); g.stroke();
+        const v = g.createRadialGradient(k.x-9, k.py-10, 2, k.x, k.py, R); FARBE[k.f].forEach((c, i) => v.addColorStop(i/2, c));
+        g.fillStyle = '#cf9a4c'; g.fillRect(k.x-6, k.py-R-6, 12, 9); g.fillStyle = v; g.beginPath(); g.arc(k.x, k.py, R, 0, 6.3); g.fill(); });
+      for (let i = baelle.length; i--;){ const s = baelle[i]; s.t += dt/.36; const q = Math.min(1, s.t), sx = w/2+(s.x-w/2)*q, sy = ho-120+(s.y-ho+120)*q-Math.sin(q*3.14)*50;
+        g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(sx, sy, 19-9*q, 0, 6.3); g.fill();
+        if (q === 1){ baelle.splice(i,1); const k = kugeln.find(k => k.da > .3 && Math.hypot(k.x-s.x, k.py-s.y) < R+22);
+          for (let j = 0; j < (k ? 22 : 9); j++){ const a = Math.random()*6.3, v = 60+Math.random()*190; splitter.push({x:s.x, y:s.y, a:Math.cos(a)*v, b:Math.sin(a)*v, l:.7, c:k && j%2 ? FARBE[k.f][1] : '#fffaf0', r:1.5+Math.random()*3}); }
+          if (k && !aus){ zahl.textContent = `${++n} von ${ZIEL}`; Object.assign(k, kugel(kugeln.indexOf(k)), {da:-.35}); if (n >= ZIEL) schluss(); } } }
+      for (let i = splitter.length; i--;){ const s = splitter[i]; if ((s.l -= dt) < 0){ splitter.splice(i,1); continue; } s.b += 420*dt; s.x += s.a*dt; s.y += s.b*dt; g.globalAlpha = Math.min(1, s.l*2.2); g.fillStyle = s.c; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.3); g.fill(); g.globalAlpha = 1; }
+    });
+    fl.f.addEventListener('pointerdown', e => { if (!aus && baelle.length < 4) baelle.push({x:e.clientX, y:e.clientY, t:0});
+      if (!ruhig) held.animate([{rotate:'0deg'},{rotate:'-9deg'},{rotate:'7deg'},{rotate:'0deg'}], 320); });
+    const raeum = notausgang(() => schluss());
+    async function schluss(){ if (aus) return; aus = true; raeum(); mitte(held, 40); await warte(1300); fl.weg(); held.remove(); ok(); }
+  });
+
+  const paare = () => new Promise(ok => {
+    seite('Finde die Paare', 'Immer zwei gleiche Fotos.'); const feld = neu('div','','karten'); sp.append(feld);
+    const lage = [...fotos.keys(), ...fotos.keys()]; for (let i = lage.length; --i;){ const j = Math.floor(Math.random()*(i+1)); [lage[i], lage[j]] = [lage[j], lage[i]]; }
+    let offen = [], n = 0, aus = false;
+    lage.forEach((f, i) => { const k = neu('button'); k.type = 'button'; k.setAttribute('aria-label', `Karte ${i+1}`);
+      k.innerHTML = '<span><svg viewBox="-24 -24 48 48"><use href="#herz" fill="#ffd68c"/></svg><img alt=""></span>'; k.querySelector('img').src = fotos[f]; feld.append(k);
+      k.onclick = async () => { if (aus || k.classList.contains('um')) return;
+        if (offen.length === 2){ offen.forEach(o => o[0].classList.remove('um')); offen = []; }
+        k.classList.add('um'); k.setAttribute('aria-label', `Karte ${i+1}, Foto ${f+1}`); offen.push([k, f]); if (offen.length < 2) return;
+        const [a, c] = offen; if (a[1] === c[1]){ offen = []; n++; await warte(420); [a[0], c[0]].forEach(o => { o.classList.add('paar'); mitte(o, 7); }); if (n === fotos.length) schluss(); }
+        else { const jetzt = offen; await warte(1000); if (offen === jetzt){ offen.forEach(o => o[0].classList.remove('um')); offen = []; } } }; });
+    const raeum = notausgang(() => schluss());
+    async function schluss(){ if (aus) return; aus = true; raeum(); await warte(1500); ok(); }
+  });
+
+  async function frage(q){
+    $('buehne').classList.add('fragt'); seite(q.f); if (q.bild){ const b = neu('img','','bild'); b.alt = ''; b.src = q.bild; sp.append(b); }
+    const w = neu('div','','wahl'), echo = neu('p','','echo'); echo.setAttribute('aria-live','polite'); sp.append(w, echo);
+    await new Promise(ok => q.a.forEach((t, i) => { const k = neu('button', t); k.type = 'button'; w.append(k);
+      k.onclick = () => { if (q.r < 0 || i === q.r){ (q.r < 0 ? [...w.children] : [k]).forEach(o => o.classList.add('richtig')); [...w.children].forEach(o => o.disabled = true); echo.textContent = q.ja; mitte(k, 26); ok(); }
+        else { k.disabled = true; k.classList.add('falsch'); echo.textContent = q.nein[i]; } }; }));
+    const v = neu('button','Weiter','knopf'); sp.append(v); v.scrollIntoView({block:'nearest', behavior:ruhig ? 'auto' : 'smooth'}); await klick(v);
+  }
+
+  async function teil(i){
+    $('buehne').classList.remove('fragt');
+    seite(['Dein erster Schlüsselteil','Noch einer','Der Schlüssel ist fertig'][i], ['Zwei fehlen noch.','Einer fehlt noch.','Jetzt gehört er dir.'][i]);
+    sp.insertAdjacentHTML('beforeend', schluessel(i+1, i)); setTimeout(() => mitte(sp.querySelector('svg'), 20), 900);
+    const v = neu('button', ['Zum zweiten Spiel','Zum letzten Spiel','Schloss öffnen'][i], 'knopf'); sp.append(neu('div'), v); await klick(v);
+  }
+
+  function ende(){ $('buehne').classList.remove('spielt'); sp.hidden = true; sp.replaceChildren(); scrollTo(0, 0); $('buehne').classList.add('fertig'); setTimeout(() => $('titel').focus({preventScroll:true}), ruhig ? 50 : 1500); }
+
+  async function reise(){
+    $('buehne').classList.add('spielt'); sp.hidden = false;
+    seite('Noch verschlossen', stand() ? 'Du hast schon einen Teil vom Schlüssel. Weiter geht\'s.' : 'Drei kleine Spiele, ein paar Fragen über uns, dann hast du den Schlüssel.');
+    sp.insertAdjacentHTML('afterbegin', schlossBild); sp.insertAdjacentHTML('beforeend', schluessel(stand()));
+    const v = neu('button','Los geht\'s','knopf'); sp.append(neu('div'), v); await klick(v);
+    for (let i = stand(); i < 3; i++){ await [fangen, werfen, paare][i](); for (const q of quiz[i]) await frage(q); merke(i+1); await teil(i); }
+    seite('Offen!'); sp.insertAdjacentHTML('afterbegin', schlossBild); await warte(700);
+    const s = sp.querySelector('.schloss'); s.classList.add('auf'); await warte(900); mitte(s, 50); await warte(1300); ende();
+  }
+
   const oeffnen = () => {
     if ($('buehne').classList.contains('offen')) return;
     $('buehne').classList.add('offen'); if (!ruhig) schub = 1;
     const q = $('geschenk').getBoundingClientRect(); setTimeout(() => herzen(q.left+q.width/2, q.top+q.height*.45, 46), 520);
-    setTimeout(() => $('titel').focus({preventScroll:true}), ruhig ? 50 : 1500);
+    setTimeout(() => stand() > 2 ? ende() : reise(), ruhig ? 50 : quiz ? 2500 : 0);
   };
   $('geschenk').addEventListener('click', oeffnen); $('ruf').addEventListener('click', oeffnen);
 
