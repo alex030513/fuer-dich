@@ -421,8 +421,9 @@ main.fragt{padding:76px 24px 16px}
 
   /* Drei Spiele, dazwischen Fragen, am Ende das Schloss */
   let quiz, fotos, pw; const sp = $('spiel'), NS = 'http://www.w3.org/2000/svg';
-  const stand = () => { if (!quiz) return 4; try { return +localStorage.getItem('teile') || 0; } catch (e) { return 0; } };
-  const merke = n => { try { localStorage.setItem('teile', n); } catch (e) {} };
+  /* Der Stand gilt nur für diesen Tab, falls die Seite mitten im Spiel neu lädt. Nach dem Schluss geht es immer von vorne los. */
+  const stand = () => { if (!quiz) return 4; try { return +sessionStorage.getItem('teile') || 0; } catch (e) { return 0; } };
+  const merke = n => { try { sessionStorage.setItem('teile', n); } catch (e) {} };
   const warte = ms => new Promise(r => setTimeout(r, ms));
   const klick = el => new Promise(r => el.addEventListener('click', r, {once:true}));
   const neu = (tag, text, klasse) => { const e = document.createElement(tag); if (text) e.textContent = text; if (klasse) e.className = klasse; return e; };
@@ -538,7 +539,7 @@ main.fragt{padding:76px 24px 16px}
       if (w.every((v, i) => v === pw.d[i])){ feld.blur(); ok(); }
       else if (t[2].length < 2) echo.textContent = 'Tag, Monat und Jahr, bitte.';
       else { echo.textContent = pw.nein[Math.min(mal++, pw.nein.length-1)]; if (!ruhig) reihe.animate([0,-9,9,-6,6,0].map(x => ({transform:`translateX(${x}px)`})), 380); } }));
-    merke(4);
+    merke(0);
   }
 
   function ende(){ $('buehne').classList.remove('spielt'); sp.hidden = true; sp.replaceChildren(); scrollTo(0, 0); $('buehne').classList.add('fertig'); setTimeout(() => $('titel').focus({preventScroll:true}), ruhig ? 50 : 1500); }
