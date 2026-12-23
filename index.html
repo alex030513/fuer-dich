@@ -113,6 +113,13 @@ main.fragt{padding:76px 24px 16px}
 #spiel h2{font:italic 500 2.1rem/1.15 var(--serif);color:var(--gold);letter-spacing:-.01em;text-wrap:balance;outline:none}
 #spiel p{font:400 1.2rem/1.45 var(--serif);margin-top:10px;text-wrap:balance}
 #spiel .zahl{font:700 1.5rem/1 var(--titel);color:var(--schnee);margin-top:12px;font-variant-numeric:tabular-nums}
+#spiel .nummer{font:700 1.1rem/1 var(--titel);letter-spacing:.02em;color:var(--leise);margin:0 0 10px}
+.erklaert{display:block;width:min(100%,19rem,calc(24svh*1.71));margin:14px auto 0;overflow:visible}
+#spiel .ziel{color:var(--gold);font-style:italic}
+.erklaert .wisch{animation:wisch 3.2s ease-in-out infinite}
+.erklaert .tippt{animation:tippt 1.6s ease-in-out infinite}
+@keyframes wisch{0%,100%{transform:translateX(-22px)}50%{transform:translateX(22px)}}
+@keyframes tippt{0%,55%,100%{transform:none}30%{transform:translateY(9px) scale(1.06)}}
 #feld{position:fixed;inset:0;width:100%;height:100%;z-index:3;touch-action:none;cursor:pointer}
 #held{position:fixed;left:-60px;bottom:max(18px,env(safe-area-inset-bottom));width:120px;height:131px;z-index:3;pointer-events:none;overflow:visible}
 .knopf{appearance:none;border:0;cursor:pointer;margin-top:24px;min-height:56px;padding:12px 34px;border-radius:28px;background:var(--gold);color:#1a1207;font:700 1.35rem/1 var(--titel);letter-spacing:.02em;transition:transform .25s var(--aus)}
@@ -150,6 +157,14 @@ main.fragt{padding:76px 24px 16px}
 .schloss.auf .loch{transform:rotate(90deg)}
 #hoch{display:none}
 
+/* Kleine Handys: Erklärung samt Knopf ohne Scrollen */
+@media (orientation:portrait) and (max-height:640px){
+  main.fragt:has(.erklaert){padding-top:62px;padding-bottom:12px}
+  #spiel .erklaert{width:calc(17svh*1.71);margin-top:8px}
+  .erklaert~p{font-size:1.05rem!important;line-height:1.35!important;margin-top:7px!important}
+  .erklaert~.knopf{margin-top:14px;min-height:50px}
+}
+
 @media (orientation:landscape) and (max-height:500px){
   .spielt~#hoch{display:grid;position:fixed;inset:0;z-index:7;place-items:center;background:var(--nacht);color:var(--gold);font:italic 400 1.5rem/1.4 var(--serif);text-align:center;padding:24px}
   main{--sb:min(42vw,112svh);padding:20px max(24px,env(safe-area-inset-right)) 20px calc(var(--sb) + max(12px,env(safe-area-inset-left)))}
@@ -162,7 +177,7 @@ main.fragt{padding:76px 24px 16px}
   #brief p.tipp{font-size:.92rem;margin-top:8px;text-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce){
-  .paket,.kerzen circle,#kette .an,#brief .bussi svg,#spiel>*,.schluessel .neu{animation:none}
+  .paket,.kerzen circle,#kette .an,#brief .bussi svg,#spiel>*,.schluessel .neu,.erklaert g{animation:none}
   *,*::before{transition-duration:.01s!important;transition-delay:0s!important}
 }
 </style>
@@ -409,6 +424,26 @@ main.fragt{padding:76px 24px 16px}
   function notausgang(fertig){ let k; const t = setTimeout(() => { k = neu('button','Weiter','knopf'); k.id = 'weiter'; k.onclick = fertig; document.body.append(k); }, 40000);
     return () => { clearTimeout(t); k && k.remove(); }; }
 
+  /* Erklärung vor jedem Spiel: Das Spiel wird erst nach dem Knopf aufgebaut, vorher läuft nichts. */
+  const hand = (x, y, k) => `<g transform="translate(${x} ${y})"><g class="${k}"><path d="M-6 6a6 6 0 0 1 12 0V24l14 3q8 2 7 10l-2 13q-1 8-9 8H4q-6 0-9-5L-17 37q-3-5 1-7t8 1l2 2Z" fill="#fffaf0" stroke="#0a0a0e" stroke-width="2.5" stroke-linejoin="round"/></g></g>`;
+  const herzBild = (x, y, g, f) => `<use href="#herz" transform="translate(${x} ${y}) scale(${g})" fill="${f || '#e8574a'}"/>`;
+  const kugelBild = (x, y, f) => `<path d="M${x} 0V${y-20}" stroke="#8a7650" stroke-width="1.4"/><rect x="${x-5}" y="${y-25}" width="10" height="8" fill="#cf9a4c"/><circle cx="${x}" cy="${y}" r="20" fill="${f}"/><circle cx="${x-7}" cy="${y-7}" r="4.5" fill="#fff" opacity=".45"/>`;
+  const karteBild = (x, drin) => `<g transform="translate(${x} 34)"><rect width="66" height="66" rx="9" fill="${drin ? '#efb95f' : '#8f2926'}"${drin ? ' stroke="#ffd68c" stroke-width="3"' : ''}/>${drin ? '<path d="M5 57 24 30 36 46 45 36 61 57Z" fill="#7d4a1c"/><circle cx="47" cy="19" r="7" fill="#fffaf0"/>' : herzBild(33, 34, 1.5, '#ffd68c')}</g>`;
+  const ERKLAERUNG = [
+    ['Fang die Herzen', 'Es fallen Herzen vom Himmel. Zieh die Schneefrau mit dem Finger nach links und rechts und fang sie auf.', () => 'Geschafft hast du es mit 12 Herzen.',
+      () => herzBild(62, 26, 1.4) + herzBild(196, 40, 1.6) + herzBild(130, 18, 1.2) + '<path d="M66 122H34m9-9-9 9 9 9M194 122h32m-9-9 9 9-9 9" fill="none" stroke="#ffd68c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g class="wisch"><use href="#sie" transform="translate(130 146) scale(.86)"/>' + hand(150, 98, '') + '</g>'],
+    ['Schneeballschlacht', 'Oben hängen Christbaumkugeln. Tipp eine an, dann wirft der Schneemann einen Schneeball darauf.', () => 'Geschafft hast du es mit 8 Treffern.',
+      () => kugelBild(52, 52, '#c23a33') + kugelBild(130, 34, '#efb95f') + kugelBild(208, 58, '#d9cfc6') + '<path d="M108 88Q74 92 60 78" fill="none" stroke="#fffaf0" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/><circle cx="84" cy="90" r="8" fill="#fffaf0"/><use href="#er" transform="translate(140 150) scale(.68)"/>' + hand(212, 62, 'tippt')],
+    ['Finde die Paare', 'Tipp zwei Karten an, dann drehen sie sich um. Gleiche Fotos bleiben offen, andere drehen sich wieder zu.', () => `Geschafft hast du es, wenn alle ${fotos.length} Paare offen sind.`,
+      () => karteBild(18, 1) + karteBild(97, 1) + karteBild(176, 0) + hand(214, 74, 'tippt')]];
+  async function erklaere(i){
+    const [titel, text, ziel, bild] = ERKLAERUNG[i];
+    $('buehne').classList.add('fragt'); seite(titel, text); sp.prepend(neu('p', `Spiel ${i+1} von 3`, 'nummer'));
+    sp.querySelector('h2').insertAdjacentHTML('afterend', `<svg class="erklaert" viewBox="0 0 260 152" aria-hidden="true">${bild()}</svg>`);
+    const z = neu('p', ziel(), 'ziel'); z.append(neu('br'), 'Lass dir Zeit, verlieren kannst du nicht.');
+    const v = neu('button', 'Verstanden, los geht\'s', 'knopf'); sp.append(z, v); await klick(v); $('buehne').classList.remove('fragt');
+  }
+
   const fangen = () => new Promise(ok => {
     const ZIEL = 12; let n = 0, naechst = .9, hx = innerWidth/2, zx = hx, aus = false; const herz = [];
     seite('Fang die Herzen', 'Zieh die Schneefrau mit dem Finger.', true); const zahl = neu('p', `0 von ${ZIEL}`, 'zahl'); sp.append(zahl);
@@ -508,7 +543,7 @@ main.fragt{padding:76px 24px 16px}
     seite('Noch verschlossen', stand() > 2 ? 'Den Schlüssel hast du schon. Jetzt fehlt nur noch das Passwort.' : stand() ? 'Du hast schon einen Teil vom Schlüssel. Weiter geht\'s.' : 'Drei kleine Spiele, ein paar Fragen über uns, dann hast du den Schlüssel.');
     sp.insertAdjacentHTML('afterbegin', schlossBild); sp.insertAdjacentHTML('beforeend', schluessel(stand()));
     const v = neu('button','Los geht\'s','knopf'); sp.append(neu('div'), v); await klick(v);
-    for (let i = stand(); i < 3; i++){ await [fangen, werfen, paare][i](); for (const q of quiz[i]) await frage(q); merke(i+1); await teil(i); }
+    for (let i = stand(); i < 3; i++){ await erklaere(i); await [fangen, werfen, paare][i](); for (const q of quiz[i]) await frage(q); merke(i+1); await teil(i); }
     await passwort();
     $('buehne').classList.remove('fragt'); seite('Offen!'); sp.insertAdjacentHTML('afterbegin', schlossBild); await warte(700);
     const s = sp.querySelector('.schloss'); s.classList.add('auf'); await warte(900); mitte(s, 50); await warte(1300); ende();
