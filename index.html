@@ -83,33 +83,19 @@ main>*{grid-area:1/1}
 #brief p.bussi{font-style:italic;font-size:1.5rem;line-height:1.3;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:10px}
 #brief .bussi svg{width:24px;height:21px;flex:none;animation:pochen 1.8s ease-in-out infinite}
 @keyframes pochen{0%,40%,100%{transform:none}12%{transform:scale(1.22)}22%{transform:scale(1.04)}30%{transform:scale(1.14)}}
-#brief p.dreh{font-size:1.02rem;line-height:1.3;color:var(--leise);margin-top:14px;display:flex;align-items:center;justify-content:center;gap:9px}
-.dreh svg{width:24px;height:21px;flex:none}
+#brief p.tipp{font-size:1.02rem;line-height:1.35;color:var(--leise);margin-top:14px;text-wrap:balance}
 #start{
   appearance:none;border:0;cursor:pointer;margin-top:24px;width:100%;max-width:19rem;min-height:62px;padding:14px 26px;
   border-radius:31px;position:relative;overflow:hidden;isolation:isolate;
-  background:var(--gold);color:#1a1207;font:700 1.45rem/1 var(--titel);letter-spacing:.02em;
+  background:var(--gold);color:#1a1207;font:700 1.35rem/1 var(--titel);letter-spacing:.01em;white-space:nowrap;text-decoration:none;
   display:inline-flex;align-items:center;justify-content:center;gap:12px;font-variant-numeric:tabular-nums;
   transition:transform .25s var(--aus),background-color .3s;
 }
 #start:hover{background:#ffe2ae}
 #start:active{transform:scale(.97)}
-#knopf{white-space:nowrap}
 #start svg{width:20px;height:20px;flex:none}
-#start[aria-disabled=true]{background:#2b2418;color:var(--gold);cursor:progress}
-#start i{position:absolute;inset:0;z-index:-1;background:#54411f;transform-origin:0 50%;transform:scaleX(0);transition:transform .3s linear}
-#start:not([aria-disabled=true]) i{display:none}
 
 #hinweis{position:relative;max-width:22rem;text-align:center;font:italic 400 1.4rem/1.5 var(--serif);color:var(--gold)}
-
-/* Film */
-#kino{position:fixed;inset:0;background:var(--nacht);display:grid;place-items:center;z-index:5}
-#kino video{width:100%;height:100%;object-fit:contain;display:block}
-#zu{
-  position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));
-  width:48px;height:48px;border:0;border-radius:50%;background:rgba(10,10,14,.75);color:var(--gold);cursor:pointer;display:grid;place-items:center;
-}
-#zu svg{width:20px;height:20px}
 
 /* Spiele und Quiz */
 .er,.sie,.liebe{opacity:1}
@@ -168,11 +154,12 @@ main.fragt{padding:76px 24px 16px}
   .spielt~#hoch{display:grid;position:fixed;inset:0;z-index:7;place-items:center;background:var(--nacht);color:var(--gold);font:italic 400 1.5rem/1.4 var(--serif);text-align:center;padding:24px}
   main{--sb:min(42vw,112svh);padding:20px max(24px,env(safe-area-inset-right)) 20px calc(var(--sb) + max(12px,env(safe-area-inset-left)))}
   .szene{left:max(0px,env(safe-area-inset-left));transform:none}
-  #kette,.weit,#brief p.dreh{display:none}
+  #kette,.weit{display:none}
   #brief h1{font-size:2.4rem}
   #brief p{font-size:1.08rem;margin-top:8px}
   #brief p.gruss,#brief p.bussi{font-size:1.25rem;margin-top:6px}
   #start{margin-top:12px;min-height:50px}
+  #brief p.tipp{font-size:.92rem;margin-top:8px;text-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce){
   .paket,.kerzen circle,#kette .an,#brief .bussi svg,#spiel>*,.schluessel .neu{animation:none}
@@ -289,19 +276,12 @@ main.fragt{padding:76px 24px 16px}
   <section id="brief" aria-live="polite">
     <h1 id="titel" tabindex="-1"></h1>
     <div id="text"></div>
-    <button id="start" type="button" aria-disabled="true"><i></i>
-      <svg viewBox="0 0 20 20" aria-hidden="true" hidden><path d="M4 2.6v14.8c0 .8.9 1.3 1.6.9l12-7.4c.6-.4.6-1.4 0-1.8l-12-7.4C4.9.9 4 1.8 4 2.6z" fill="currentColor"/></svg>
-      <b id="knopf">Film wird geladen</b></button>
-    <p class="dreh"><svg viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="10" height="18" rx="2.2"/><path d="M17 5c4 .5 7 3.5 7 8M27 10.5l-3 3-3-3"/></svg>Ton an und Handy quer drehen</p>
+    <a id="start" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.6v14.8c0 .8.9 1.3 1.6.9l12-7.4c.6-.4.6-1.4 0-1.8l-12-7.4C4.9.9 4 1.8 4 2.6z" fill="currentColor"/></svg>Film in bester Qualität</a>
+    <p class="tipp">Am besten im WLAN herunterladen und dann anschauen.</p>
   </section>
   <section id="spiel" hidden></section>
 </main>
 <div id="hoch">Dreh dein Handy wieder hoch,<br>dann geht's weiter.</div>
-
-<div id="kino" hidden>
-  <video id="film" controls preload="auto"></video>
-  <button id="zu" type="button" aria-label="Film schließen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-</div>
 
 <script>
 (() => {
@@ -310,7 +290,7 @@ main.fragt{padding:76px 24px 16px}
 
   /* Schnee und goldene Lichter */
   const c = $('himmel'), x = c.getContext('2d');
-  let b, h, flocken = [], lichter = [], schub = 0, halt = false;
+  let b, h, flocken = [], lichter = [], schub = 0;
   const licht = document.createElement('canvas'); licht.width = licht.height = 128;
   { const l = licht.getContext('2d'), g = l.createRadialGradient(64,64,0,64,64,64);
     g.addColorStop(0,'rgba(255,214,140,.75)'); g.addColorStop(.55,'rgba(255,200,120,.32)'); g.addColorStop(1,'rgba(255,200,120,0)');
@@ -338,7 +318,7 @@ main.fragt{padding:76px 24px 16px}
     schub *= Math.pow(.18, dt);
   }
   let alt = 0;
-  function lauf(ms){ if (halt) return; const t = ms/1000, dt = Math.min(.05, t-alt); alt = t; malen(t, dt); requestAnimationFrame(lauf); }
+  function lauf(ms){ const t = ms/1000, dt = Math.min(.05, t-alt); alt = t; malen(t, dt); requestAnimationFrame(lauf); }
   mass(); let br = innerWidth; addEventListener('resize', () => { if (innerWidth !== br){ br = innerWidth; mass(); } });
   if (!ruhig) requestAnimationFrame(lauf);
 
@@ -369,33 +349,12 @@ main.fragt{padding:76px 24px 16px}
   /* Entschlüsseln: Der Schlüssel steht nur hinter dem # und verlässt das Handy nie. */
   const melde = t => { $('geschenk').hidden = true; $('ruf').hidden = true; $('hinweis').textContent = t; $('hinweis').hidden = false; };
   const auf = async (schl, daten) => crypto.subtle.decrypt({name:'AES-GCM', iv:daten.subarray(0,12)}, schl, daten.subarray(12));
-  async function hole(url, fortschritt){
+  async function hole(url){
     const r = await fetch(url, {cache:'no-cache'}); if (!r.ok) throw new Error(r.status);
-    const ges = +r.headers.get('content-length') || 0;
-    if (!r.body || !ges) return new Uint8Array(await r.arrayBuffer());
-    /* Direkt in einen passenden Speicher schreiben, damit der Film nicht doppelt im Handy liegt. */
-    let aus = new Uint8Array(ges), n = 0; const l = r.body.getReader();
-    for (;;){ const {done, value} = await l.read(); if (done) break;
-      if (n + value.length > aus.length){ const g = new Uint8Array(Math.max(aus.length*2, n + value.length)); g.set(aus); aus = g; }
-      aus.set(value, n); n += value.length; fortschritt && fortschritt(Math.min(1, n/ges)); }
-    return aus.subarray(0, n);
+    return new Uint8Array(await r.arrayBuffer());
   }
 
-  const film = $('film'), kino = $('kino'), start = $('start');
-  let schl, bereit = false, laedt = false, gesehen = false;
-  const zeig = t => $('knopf').textContent = t;
-
-  async function filmLaden(){
-    if (laedt || bereit) return; laedt = true;
-    start.setAttribute('aria-disabled','true'); zeig('Film wird geladen');
-    try {
-      const roh = await hole('film.bin', p => { start.querySelector('i').style.transform = `scaleX(${p})`; zeig(`Film lädt, ${Math.round(p*100)} %`); });
-      film.src = URL.createObjectURL(new Blob([await auf(schl, roh)], {type:'video/mp4'}));
-      film.load(); bereit = true; start.removeAttribute('aria-disabled');
-      start.querySelector('svg').removeAttribute('hidden'); zeig('Film starten');
-    } catch (e) { start.removeAttribute('aria-disabled'); zeig('Noch einmal laden'); }
-    laedt = false;
-  }
+  let schl;
 
   async function los(){
     const k = location.hash.slice(1);
@@ -412,11 +371,11 @@ main.fragt{padding:76px 24px 16px}
       $('titel').textContent = d.titel;
       d.absaetze.forEach(t => { const p = document.createElement('p'), mitHerz = t.endsWith('<3'); p.textContent = t.replace(/\s*<3$/, '');
         if (mitHerz){ p.className = 'bussi'; p.insertAdjacentHTML('beforeend','<svg viewBox="-13 -11 26 21" role="img" aria-label="Herz"><use href="#herz" fill="#e8574a"/></svg>'); } $('text').append(p); });
+      $('start').href = d.film;
       quiz = d.quiz; pw = d.pw; fotos = d.fotos;
       const g = document.createElement('p'); g.className = 'gruss'; g.textContent = d.gruss; $('text').append(g);
     } catch (e) { return melde('Dieses Geschenk öffnet sich nur mit dem Code auf der Karte.'); }
     $('geschenk').hidden = false; $('ruf').hidden = false;
-    filmLaden();
   }
 
   /* Drei Spiele, dazwischen Fragen, am Ende das Schloss */
@@ -563,32 +522,6 @@ main.fragt{padding:76px 24px 16px}
   };
   $('geschenk').addEventListener('click', oeffnen); $('ruf').addEventListener('click', oeffnen);
 
-  function schliessen(){
-    if (kino.hidden) return;
-    film.pause(); kino.hidden = true;
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    try { screen.orientation.unlock(); } catch (e) {}
-    zeig(gesehen ? 'Nochmal ansehen' : 'Weiterschauen');
-    if (gesehen) setTimeout(() => { const q = document.querySelector('.szene').getBoundingClientRect(); herzen(q.left+q.width/2, q.top+q.height*.5, 40); }, 500);
-    gesehen = false;
-    if (halt){ halt = false; if (!ruhig) requestAnimationFrame(t => { alt = t/1000; lauf(t); }); }
-    start.focus({preventScroll:true});
-  }
-  start.addEventListener('click', () => {
-    if (!bereit) return filmLaden();
-    kino.hidden = false; halt = true; film.muted = false; film.volume = 1;
-    if (film.ended) film.currentTime = 0;
-    const p = film.play(); if (p) p.catch(() => {});
-    /* iPhone: Vollbild kommt von selbst. Android und Computer: hier anfordern. */
-    if (kino.requestFullscreen && !film.webkitEnterFullscreen)
-      kino.requestFullscreen().then(() => screen.orientation.lock('landscape')).catch(() => {});
-  });
-  film.addEventListener('ended', () => { gesehen = true;
-    if (film.webkitDisplayingFullscreen) film.webkitExitFullscreen(); else schliessen(); });
-  film.addEventListener('webkitendfullscreen', () => setTimeout(schliessen, 60));
-  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) schliessen(); });
-  $('zu').addEventListener('click', schliessen);
-  addEventListener('keydown', e => { if (e.key === 'Escape') schliessen(); });
   addEventListener('hashchange', () => location.reload());
   los();
 })();
