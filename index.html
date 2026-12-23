@@ -154,6 +154,9 @@ main.fragt{padding:76px 24px 16px}
 .schluessel .da{fill:url(#goldf);stroke:none}
 .schluessel .neu{animation:einsetzen 1s .35s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes einsetzen{from{opacity:0;transform:translateY(-46px) rotate(-30deg) scale(1.5)}}
+.datum input{display:block;width:14rem;height:64px;margin:22px auto 0;border-radius:14px;border:1.5px solid #8a7650;background:#1b1922;color:var(--schnee);text-align:center;font:700 1.6rem/1 var(--titel);-webkit-user-select:text;user-select:text;appearance:none}
+.datum input:focus-visible{outline-offset:1px}
+.datum input::placeholder{color:#8f867a}
 .schloss{width:9.5rem;overflow:visible;display:block;margin:0 auto 14px}
 .schloss .buegel{transition:transform .7s .55s var(--aus);transform-origin:88px 66px}
 .schloss.auf .buegel{transform:translateY(-14px) rotate(24deg)}
@@ -409,7 +412,7 @@ main.fragt{padding:76px 24px 16px}
       $('titel').textContent = d.titel;
       d.absaetze.forEach(t => { const p = document.createElement('p'), mitHerz = t.endsWith('<3'); p.textContent = t.replace(/\s*<3$/, '');
         if (mitHerz){ p.className = 'bussi'; p.insertAdjacentHTML('beforeend','<svg viewBox="-13 -11 26 21" role="img" aria-label="Herz"><use href="#herz" fill="#e8574a"/></svg>'); } $('text').append(p); });
-      quiz = d.quiz; fotos = d.fotos;
+      quiz = d.quiz; pw = d.pw; fotos = d.fotos;
       const g = document.createElement('p'); g.className = 'gruss'; g.textContent = d.gruss; $('text').append(g);
     } catch (e) { return melde('Dieses Geschenk öffnet sich nur mit dem Code auf der Karte.'); }
     $('geschenk').hidden = false; $('ruf').hidden = false;
@@ -417,8 +420,8 @@ main.fragt{padding:76px 24px 16px}
   }
 
   /* Drei Spiele, dazwischen Fragen, am Ende das Schloss */
-  let quiz, fotos; const sp = $('spiel'), NS = 'http://www.w3.org/2000/svg';
-  const stand = () => { if (!quiz) return 3; try { return +localStorage.getItem('teile') || 0; } catch (e) { return 0; } };
+  let quiz, fotos, pw; const sp = $('spiel'), NS = 'http://www.w3.org/2000/svg';
+  const stand = () => { if (!quiz) return 4; try { return +localStorage.getItem('teile') || 0; } catch (e) { return 0; } };
   const merke = n => { try { localStorage.setItem('teile', n); } catch (e) {} };
   const warte = ms => new Promise(r => setTimeout(r, ms));
   const klick = el => new Promise(r => el.addEventListener('click', r, {once:true}));
@@ -517,20 +520,37 @@ main.fragt{padding:76px 24px 16px}
 
   async function teil(i){
     $('buehne').classList.remove('fragt');
-    seite(['Dein erster Schlüsselteil','Noch einer','Der Schlüssel ist fertig'][i], ['Zwei fehlen noch.','Einer fehlt noch.','Jetzt gehört er dir.'][i]);
+    seite(['Dein erster Schlüsselteil','Noch einer','Der Schlüssel ist fertig'][i], ['Zwei fehlen noch.','Einer fehlt noch.','Fehlt nur noch das Passwort.'][i]);
     sp.insertAdjacentHTML('beforeend', schluessel(i+1, i)); setTimeout(() => mitte(sp.querySelector('svg'), 20), 900);
-    const v = neu('button', ['Zum zweiten Spiel','Zum letzten Spiel','Schloss öffnen'][i], 'knopf'); sp.append(neu('div'), v); await klick(v);
+    const v = neu('button', ['Zum zweiten Spiel','Zum letzten Spiel','Zum Schloss'][i], 'knopf'); sp.append(neu('div'), v); await klick(v);
+  }
+
+  /* Passwort: das Datum steht nur verschlüsselt in brief.bin */
+  async function passwort(){
+    $('buehne').classList.add('fragt'); seite('Jetzt noch das Passwort', pw.frage); sp.insertAdjacentHTML('afterbegin', schlossBild);
+    const form = neu('form'), reihe = neu('div','','datum'), feld = neu('input'), echo = neu('p','','echo'), k = neu('button','Aufsperren','knopf'); echo.setAttribute('aria-live','polite'); form.noValidate = true;
+    feld.inputMode = 'numeric'; feld.autocomplete = 'off'; feld.placeholder = 'TT.MM.JJJJ'; feld.setAttribute('aria-label', 'Datum'); reihe.append(feld);
+    /* Punkte setzen sich selbst: 482022 und 04082022 gehen beide */
+    const teile = () => { let z = feld.value.replace(/\D/g, ''); const t = []; for (const g of [3, 1]){ const n = +z[0] > g ? 1 : 2; t.push(z.slice(0, n)); z = z.slice(n); } t.push(z.slice(0, 4)); return t; };
+    feld.addEventListener('input', () => { const v = teile().filter(Boolean).join('.'); if (v !== feld.value) feld.value = v; });
+    form.append(reihe, echo, k); sp.append(form); let mal = 0;
+    await new Promise(ok => form.addEventListener('submit', e => { e.preventDefault(); const t = teile(), w = t.map(Number); if (t[2].length === 2) w[2] += 2000;
+      if (w.every((v, i) => v === pw.d[i])){ feld.blur(); ok(); }
+      else if (t[2].length < 2) echo.textContent = 'Tag, Monat und Jahr, bitte.';
+      else { echo.textContent = pw.nein[Math.min(mal++, pw.nein.length-1)]; if (!ruhig) reihe.animate([0,-9,9,-6,6,0].map(x => ({transform:`translateX(${x}px)`})), 380); } }));
+    merke(4);
   }
 
   function ende(){ $('buehne').classList.remove('spielt'); sp.hidden = true; sp.replaceChildren(); scrollTo(0, 0); $('buehne').classList.add('fertig'); setTimeout(() => $('titel').focus({preventScroll:true}), ruhig ? 50 : 1500); }
 
   async function reise(){
     $('buehne').classList.add('spielt'); sp.hidden = false;
-    seite('Noch verschlossen', stand() ? 'Du hast schon einen Teil vom Schlüssel. Weiter geht\'s.' : 'Drei kleine Spiele, ein paar Fragen über uns, dann hast du den Schlüssel.');
+    seite('Noch verschlossen', stand() > 2 ? 'Den Schlüssel hast du schon. Jetzt fehlt nur noch das Passwort.' : stand() ? 'Du hast schon einen Teil vom Schlüssel. Weiter geht\'s.' : 'Drei kleine Spiele, ein paar Fragen über uns, dann hast du den Schlüssel.');
     sp.insertAdjacentHTML('afterbegin', schlossBild); sp.insertAdjacentHTML('beforeend', schluessel(stand()));
     const v = neu('button','Los geht\'s','knopf'); sp.append(neu('div'), v); await klick(v);
     for (let i = stand(); i < 3; i++){ await [fangen, werfen, paare][i](); for (const q of quiz[i]) await frage(q); merke(i+1); await teil(i); }
-    seite('Offen!'); sp.insertAdjacentHTML('afterbegin', schlossBild); await warte(700);
+    await passwort();
+    $('buehne').classList.remove('fragt'); seite('Offen!'); sp.insertAdjacentHTML('afterbegin', schlossBild); await warte(700);
     const s = sp.querySelector('.schloss'); s.classList.add('auf'); await warte(900); mitte(s, 50); await warte(1300); ende();
   }
 
@@ -538,7 +558,7 @@ main.fragt{padding:76px 24px 16px}
     if ($('buehne').classList.contains('offen')) return;
     $('buehne').classList.add('offen'); if (!ruhig) schub = 1;
     const q = $('geschenk').getBoundingClientRect(); setTimeout(() => herzen(q.left+q.width/2, q.top+q.height*.45, 46), 520);
-    setTimeout(() => stand() > 2 ? ende() : reise(), ruhig ? 50 : quiz ? 2500 : 0);
+    setTimeout(() => stand() > 3 ? ende() : reise(), ruhig ? 50 : quiz ? 2500 : 0);
   };
   $('geschenk').addEventListener('click', oeffnen); $('ruf').addEventListener('click', oeffnen);
 
